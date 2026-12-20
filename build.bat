@@ -24,6 +24,11 @@ if not exist "bin\ffmpeg.exe" (
   pause & goto :eof
 )
 
+if not exist "bin\deno.exe" (
+  echo [ERREUR] bin\deno.exe introuvable. Lance setup.bat d'abord.
+  pause & goto :eof
+)
+
 REM --- Compilation ---
 echo Compilation en cours...
 python -m PyInstaller --onefile --noconsole --name FetchUrl --distpath . app.py
@@ -44,7 +49,7 @@ echo.
 echo Creation de FetchUrl.zip...
 if exist "FetchUrl.zip" del "FetchUrl.zip"
 
-powershell -Command "Add-Type -Assembly 'System.IO.Compression.FileSystem'; $archive = [System.IO.Compression.ZipFile]::Open('FetchUrl.zip', 'Create'); [System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($archive, 'FetchUrl.exe', 'FetchUrl/FetchUrl.exe'); [System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($archive, 'bin\yt-dlp.exe', 'FetchUrl/bin/yt-dlp.exe'); [System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($archive, 'bin\ffmpeg.exe', 'FetchUrl/bin/ffmpeg.exe'); $archive.Dispose()"
+powershell -Command "Add-Type -Assembly 'System.IO.Compression.FileSystem'; $archive = [System.IO.Compression.ZipFile]::Open('FetchUrl.zip', 'Create'); [System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($archive, 'FetchUrl.exe', 'FetchUrl/FetchUrl.exe'); [System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($archive, 'bin\yt-dlp.exe', 'FetchUrl/bin/yt-dlp.exe'); [System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($archive, 'bin\ffmpeg.exe', 'FetchUrl/bin/ffmpeg.exe'); [System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($archive, 'bin\deno.exe', 'FetchUrl/bin/deno.exe'); $archive.Dispose()"
 
 if %errorlevel% neq 0 (
   echo [ERREUR] La creation du zip a echoue.

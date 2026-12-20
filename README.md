@@ -16,7 +16,7 @@ Téléchargeur de vidéos simple et rapide. Supporte YouTube, Vimeo, et autres.
 ```
 FetchUrl/
  ├─ FetchUrl.exe   ← l'application
- └─ bin/           ← ne pas supprimer
+ └─ bin/           ← ne pas supprimer (yt-dlp, ffmpeg, deno)
 ```
 
 Le dossier `downloads/` est créé automatiquement au premier téléchargement.
@@ -25,8 +25,17 @@ Le dossier `downloads/` est créé automatiquement au premier téléchargement.
 
 1. Lance `FetchUrl.exe`
 2. Colle le lien d'une vidéo YouTube, Vimeo, etc.
-3. Clique sur **Télécharger** ou appuie sur **Entrée**
-4. Le fichier `.mp4` apparaît dans le dossier `downloads/`
+3. Choisis le format : **Vidéo MP4** ou **Audio MP3**
+4. Clique sur **Télécharger** ou appuie sur **Entrée**
+5. Le fichier `.mp4` ou `.mp3` apparaît dans le dossier `downloads/`
+
+### Vidéos avec limite d'âge (« Sign in to confirm your age »)
+
+YouTube exige d'être connecté pour ces vidéos. Dans le menu **Cookies**, choisis un navigateur où tu es connecté à YouTube :
+
+- **Firefox** : le plus fiable.
+- **Chrome / Edge / Brave** : ferme complètement le navigateur avant de lancer le téléchargement. Les versions récentes chiffrent leurs cookies et yt-dlp peut ne pas réussir à les lire ; dans ce cas, utilise Firefox ou un fichier cookies.
+- **Fichier cookies.txt…** : exporte tes cookies YouTube avec une extension comme *Get cookies.txt LOCALLY*, puis sélectionne le fichier.
 
 ## Mettre à jour l'application
 
@@ -35,6 +44,8 @@ Le dossier `downloads/` est créé automatiquement au premier téléchargement.
 3. Remplace l'ancien `FetchUrl.exe` par le nouveau
 4. Le dossier `bin/` ne change pas, tu le gardes
 
+> Si ton dossier `bin/` ne contient pas `deno.exe` (versions antérieures), retélécharge le zip complet : YouTube en a besoin.
+
 ## Sites supportés
 
 YouTube, Vimeo, Dailymotion, Twitter/X, Instagram, Facebook, et [des centaines d'autres](https://github.com/yt-dlp/yt-dlp/blob/master/supportedsites.md).
@@ -42,4 +53,5 @@ YouTube, Vimeo, Dailymotion, Twitter/X, Instagram, Facebook, et [des centaines d
 ## Formats
 
 - Vidéo : MP4, qualité maximale (jusqu'à 1080p)
+- Audio : MP3, meilleure qualité (VBR ~245 kb/s)
 - Métadonnées et miniature intégrées automatiquement
