@@ -1,10 +1,10 @@
-# Compile FetchUrl.exe sur Windows et publie une release GitHub
-# Déclenchement : pousser un tag vX.Y.Z (ex : git tag v1.2.0 && git push origin v1.2.0)
+# Compile FetchUrl.exe sur Windows et l'ajoute à la release GitHub
+# Déclenchement : publier une release (Releases -> Draft a new release -> tag vX.Y.Z -> Publish)
 name: Release
 
 on:
-  push:
-    tags: ["v*"]
+  release:
+    types: [published]
 
 permissions:
   contents: write
@@ -56,9 +56,8 @@ jobs:
           Compress-Archive -Path pkg/FetchUrl -DestinationPath FetchUrl.zip
           Get-ChildItem FetchUrl.exe, FetchUrl.zip | Format-Table Name, Length
 
-      - name: Publication de la release
+      - name: Ajout des fichiers à la release
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ github.ref_name }}
-        run: |
-          gh release create $env:TAG FetchUrl.exe FetchUrl.zip --title "$($env:TAG.ToUpper())" --notes "Télécharge FetchUrl.zip, extrais-le et lance FetchUrl.exe."
+          TAG: ${{ github.event.release.tag_name }}
+        run: gh release upload $env:TAG FetchUrl.exe FetchUrl.zip --clobber --repo ${{ github.repository }}

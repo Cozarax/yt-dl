@@ -48,12 +48,9 @@ YouTube exige d'être connecté pour ces vidéos. Dans le menu **Cookies**, choi
 
 ## Publier une nouvelle version (développeur)
 
-Pousse un tag de version : GitHub Actions compile `FetchUrl.exe` sur Windows, prépare `FetchUrl.zip` (avec yt-dlp, ffmpeg et deno) et publie la release.
-
-```bash
-git tag v1.2.0
-git push origin v1.2.0
-```
+1. Sur GitHub : **Releases → Draft a new release**
+2. Crée un nouveau tag (ex : `v1.3.0`), écris les notes, clique sur **Publish release**
+3. GitHub Actions compile `FetchUrl.exe` sur Windows, prépare `FetchUrl.zip` (avec yt-dlp, ffmpeg et deno) et les ajoute à la release (environ 5 minutes, suivi dans l'onglet **Actions**)
 
 ## Sites supportés
 
