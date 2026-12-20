@@ -52,6 +52,20 @@ for /r "bin\ffmpeg_tmp" %%f in (ffmpeg.exe) do copy "%%f" "bin\ffmpeg.exe" >nul
 rd /s /q "bin\ffmpeg_tmp"
 del "bin\ffmpeg.zip"
 
+REM --- Telechargement de deno (runtime JavaScript exige par YouTube) ---
+echo Telechargement de deno...
+curl -L "https://github.com/denoland/deno/releases/latest/download/deno-x86_64-pc-windows-msvc.zip" -o "bin\deno.zip"
+if %errorlevel% neq 0 (
+  echo [ERREUR] Impossible de telecharger deno.
+  pause & goto :eof
+)
+
+echo Extraction de deno...
+powershell -Command "Expand-Archive -Path 'bin\deno.zip' -DestinationPath 'bin\deno_tmp' -Force"
+for /r "bin\deno_tmp" %%f in (deno.exe) do copy "%%f" "bin\deno.exe" >nul
+rd /s /q "bin\deno_tmp"
+del "bin\deno.zip"
+
 echo.
 echo Installation terminee !
 echo.
