@@ -1,0 +1,64 @@
+# Compile FetchUrl.exe sur Windows et publie une release GitHub
+# Déclenchement : pousser un tag vX.Y.Z (ex : git tag v1.2.0 && git push origin v1.2.0)
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Dépendances Python
+        run: python -m pip install --upgrade pip customtkinter pyinstaller
+
+      - name: Binaires (yt-dlp, ffmpeg, deno)
+        run: |
+          $ProgressPreference = 'SilentlyContinue'
+          New-Item -ItemType Directory -Force bin | Out-Null
+
+          Invoke-WebRequest "https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp.exe" -OutFile bin/yt-dlp.exe
+
+          Invoke-WebRequest "https://github.com/yt-dlp/FFmpeg-Builds/releases/download/latest/ffmpeg-master-latest-win64-gpl.zip" -OutFile ffmpeg.zip
+          Expand-Archive ffmpeg.zip -DestinationPath ffmpeg_tmp
+          Get-ChildItem ffmpeg_tmp -Recurse -Filter ffmpeg.exe | Select-Object -First 1 | Copy-Item -Destination bin/ffmpeg.exe
+
+          Invoke-WebRequest "https://github.com/denoland/deno/releases/latest/download/deno-x86_64-pc-windows-msvc.zip" -OutFile deno.zip
+          Expand-Archive deno.zip -DestinationPath deno_tmp
+          Get-ChildItem deno_tmp -Recurse -Filter deno.exe | Select-Object -First 1 | Copy-Item -Destination bin/deno.exe
+
+          foreach ($f in "yt-dlp.exe", "ffmpeg.exe", "deno.exe") {
+            if (-not (Test-Path "bin/$f")) { throw "bin/$f manquant" }
+          }
+          Get-ChildItem bin | Format-Table Name, Length
+
+      - name: Compilation de FetchUrl.exe
+        run: python -m PyInstaller --onefile --noconsole --name FetchUrl --distpath . app.py
+
+      - name: Création de FetchUrl.zip
+        run: |
+          New-Item -ItemType Directory -Force pkg/FetchUrl/bin | Out-Null
+          Copy-Item FetchUrl.exe pkg/FetchUrl/
+          Copy-Item bin/yt-dlp.exe, bin/ffmpeg.exe, bin/deno.exe pkg/FetchUrl/bin/
+          Compress-Archive -Path pkg/FetchUrl -DestinationPath FetchUrl.zip
+          Get-ChildItem FetchUrl.exe, FetchUrl.zip | Format-Table Name, Length
+
+      - name: Publication de la release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          gh release create $env:TAG FetchUrl.exe FetchUrl.zip --title "$($env:TAG.ToUpper())" --notes "Télécharge FetchUrl.zip, extrais-le et lance FetchUrl.exe."

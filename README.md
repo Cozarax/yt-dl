@@ -46,6 +46,15 @@ YouTube exige d'être connecté pour ces vidéos. Dans le menu **Cookies**, choi
 
 > Si ton dossier `bin/` ne contient pas `deno.exe` (versions antérieures), retélécharge le zip complet : YouTube en a besoin.
 
+## Publier une nouvelle version (développeur)
+
+Pousse un tag de version : GitHub Actions compile `FetchUrl.exe` sur Windows, prépare `FetchUrl.zip` (avec yt-dlp, ffmpeg et deno) et publie la release.
+
+```bash
+git tag v1.2.0
+git push origin v1.2.0
+```
+
 ## Sites supportés
 
 YouTube, Vimeo, Dailymotion, Twitter/X, Instagram, Facebook, et [des centaines d'autres](https://github.com/yt-dlp/yt-dlp/blob/master/supportedsites.md).
